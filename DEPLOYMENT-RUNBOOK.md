@@ -199,6 +199,31 @@ count is incorrect.
 This checker evaluates supplied values only. It does not query AWS,
 select a rollback candidate, modify ECS, or verify live application recovery.
 
+### Verify a saved ECS service response
+
+```bash
+bash scripts/deployment/verify-ecs-snapshot.sh \
+  EXPECTED_REV SNAPSHOT_FILE
+```
+
+The wrapper validates the JSON before passing its values to the paused
+rollback checker. It rejects API-reported failures, missing services,
+invalid counts, and a missing or mismatched PRIMARY deployment.
+
+The input must use the projected fields `Services`, `Failures`,
+`TaskDefinition`, `Desired`, `Running`, `Pending`, and `Deployments`.
+Deployment entries require `Status`, `TaskDefinition`, and `Rollout`.
+Raw, unprojected `describe-services` output is not accepted.
+
+The parser is scoped to the CloudOps account, Sydney region, and
+`cloudops-task` family. Supply the expected revision independently;
+do not derive it from the snapshot being checked.
+
+Exit codes: `0` means the supplied configuration passed; `1` means parsing
+or verification failed; `2` means the wrapper received the wrong number
+of arguments. The wrapper does not query or modify AWS, check snapshot
+freshness, verify image availability, or prove live recovery.
+
 ## Cleanup after every live test
 
 Run even if application checks fail:
