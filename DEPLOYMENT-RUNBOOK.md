@@ -250,6 +250,30 @@ It does not verify image availability or live application recovery.
 
 CI tests use a fake AWS command and require no AWS credentials.
 
+### Record verification evidence
+
+To capture the result in a local evidence log:
+
+```bash
+bash scripts/deployment/record-ecs-verification.sh EXPECTED_REV
+echo "Recording exit code: $?"
+```
+
+Each run appends its UTC start time, expected revision, combined verifier
+output, and verification exit code. The raw AWS snapshot is not retained.
+
+The default log is
+`${XDG_STATE_HOME:-$HOME/.local/state}/cloudops/ecs-verification.log`.
+Override the path with `ECS_VERIFICATION_LOG_FILE`.
+
+The wrapper preserves the verifier's exit code when recording succeeds.
+If writing evidence fails after successful verification, it returns `1`.
+An existing nonzero verification code is preserved if writing also fails.
+
+A recorded success verifies paused configuration only. It does not prove
+live application recovery. Evidence tests use a fake verifier and make
+no AWS calls.
+
 ## Cleanup after every live test
 
 Run even if application checks fail:

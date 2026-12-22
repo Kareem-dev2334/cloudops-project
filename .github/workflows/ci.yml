@@ -41,6 +41,9 @@ jobs:
       - name: Test current ECS verification
         run: bash scripts/deployment/test-verify-current-ecs.sh
 
+      - name: Test ECS verification evidence
+        run: bash scripts/deployment/test-record-ecs-verification.sh
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
