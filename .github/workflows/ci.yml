@@ -35,6 +35,9 @@ jobs:
       - name: Test paused rollback verification
         run: bash scripts/deployment/test-verify-paused-rollback.sh
 
+      - name: Test ECS snapshot verification
+        run: bash scripts/deployment/test-verify-ecs-snapshot.sh
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
