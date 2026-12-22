@@ -44,6 +44,9 @@ jobs:
       - name: Test ECS verification evidence
         run: bash scripts/deployment/test-record-ecs-verification.sh
 
+      - name: Test task count monitor
+        run: bash scripts/monitoring/test-monitor-task-counts.sh
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
