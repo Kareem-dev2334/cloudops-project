@@ -224,6 +224,32 @@ or verification failed; `2` means the wrapper received the wrong number
 of arguments. The wrapper does not query or modify AWS, check snapshot
 freshness, verify image availability, or prove live recovery.
 
+### Capture and verify current ECS configuration
+
+From the repository root, in an environment with Bash, Python 3,
+AWS CLI, and permission to describe the service:
+
+```bash
+bash scripts/deployment/verify-current-ecs.sh EXPECTED_REV
+echo "Verification exit code: $?"
+```
+
+The script queries `cloudops-service` in `CloudOps-Cluster`, in
+`ap-southeast-2`. It saves the projected response in a temporary file,
+validates it, and removes the file on exit. An AWS query failure stops
+verification.
+
+Supply the reviewed expected revision independently. Exit `0` means
+the captured configuration matches that revision, all task counts are
+zero, and rollout is `COMPLETED`. Exit `1` means the query, parsing, or
+verification failed. Exit `2` means the expected revision argument is
+missing or invalid.
+
+This command reads AWS configuration without modifying resources.
+It does not verify image availability or live application recovery.
+
+CI tests use a fake AWS command and require no AWS credentials.
+
 ## Cleanup after every live test
 
 Run even if application checks fail:

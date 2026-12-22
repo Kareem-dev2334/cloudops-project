@@ -38,6 +38,9 @@ jobs:
       - name: Test ECS snapshot verification
         run: bash scripts/deployment/test-verify-ecs-snapshot.sh
 
+      - name: Test current ECS verification
+        run: bash scripts/deployment/test-verify-current-ecs.sh
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
