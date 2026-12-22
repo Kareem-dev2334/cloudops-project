@@ -95,3 +95,47 @@ check_case 6 1 \
     "Keep the change open: snapshot parsing failed"
 
 echo "Current ECS verification tests passed"
+
+cat > "$test_dir/verify-ecs-snapshot.sh" <<'EOF'
+#!/bin/bash
+echo "called" >> "$VERIFIER_CALLS_FILE"
+exit 0
+EOF
+
+cat > "$test_dir/bin/aws" <<'EOF'
+#!/bin/bash
+cat <<'JSON'
+{
+  "Services": [{
+    "TaskDefinition": "arn:aws:ecs:ap-southeast-2:895770859713:task-definition/cloudops-task:6",
+    "Desired": 0,
+    "Running": 0,
+    "Pending": 0,
+    "Deployments": [{
+      "Status": "PRIMARY",
+      "TaskDefinition": "arn:aws:ecs:ap-southeast-2:895770859713:task-definition/cloudops-task:6",
+      "Rollout": "COMPLETED"
+    }]
+  }],
+  "Failures": []
+}
+JSON
+echo "Simulated query failure after JSON output" >&2
+exit 42
+EOF
+
+status=0
+output=$(
+    PATH="$test_dir/bin:$PATH" \
+    VERIFIER_CALLS_FILE="$test_dir/verifier-calls.log" \
+        bash "$test_dir/verify-current-ecs.sh" 6 2>&1
+) || status=$?
+
+printf '%s\n' "$output"
+test "$status" -eq 1
+grep -Fxq \
+    "Keep the change open: AWS query failed (exit 42)" \
+    <<< "$output"
+test ! -e "$test_dir/verifier-calls.log"
+
+echo "Failed query output rejection test passed"
