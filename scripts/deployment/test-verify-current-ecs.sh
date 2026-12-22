@@ -139,3 +139,31 @@ grep -Fxq \
 test ! -e "$test_dir/verifier-calls.log"
 
 echo "Failed query output rejection test passed"
+
+cp "$script_dir/verify-ecs-snapshot.sh" "$test_dir/"
+
+cat > "$test_dir/bin/aws" <<'EOF'
+#!/bin/bash
+printf '%s\n' 'this is not JSON'
+exit 0
+EOF
+
+status=0
+output=$(
+    PATH="$test_dir/bin:$PATH" \
+        bash "$test_dir/verify-current-ecs.sh" 6 2>&1
+) || status=$?
+
+printf '%s\n' "$output"
+test "$status" -eq 1
+grep -Fq "Snapshot rejected:" <<< "$output"
+grep -Fxq \
+    "Keep the change open: snapshot parsing failed" \
+    <<< "$output"
+
+if grep -Fq "Rollback configuration verified" <<< "$output"; then
+    echo "Unexpected verification success" >&2
+    exit 1
+fi
+
+echo "Invalid JSON rejection test passed"
