@@ -246,6 +246,32 @@ Backend tests and the backend Docker image both use Python 3.13.
 See [CI verification evidence](CI-VERIFICATION.md) for
 successful checks and the deliberate formatting failure test.
 
+## Monitoring and verification
+
+The ECS monitoring tools validate service observations and track desired
+and running task counts across samples. Two consecutive shortfalls produce
+an alert; repeated shortfalls suppress duplicate alerts. Missing data
+preserves an active alert, while desired count zero is treated as paused.
+
+Run the local automated tests without AWS credentials:
+
+```bash
+bash scripts/monitoring/test-monitor-task-counts.sh
+bash scripts/monitoring/test-sample-ecs-task-counts.sh
+```
+
+Real AWS checks verified paused-state sampling and configuration
+verification through an IAM user. Shortfall and recovery transitions were
+tested with simulated responses. Task counts do not prove HTTP availability,
+and alerts are printed locally without notification delivery.
+
+See the [monitoring tools](scripts/monitoring/README.md),
+[verification evidence](MONITORING-VERIFICATION.md), and
+[service-scoped IAM policy](policies/iam/README.md).
+
+The [deployment runbook](DEPLOYMENT-RUNBOOK.md) also covers configuration
+verification and timestamped evidence recording.
+
 ## Current limitations
 
 
