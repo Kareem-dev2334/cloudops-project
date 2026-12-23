@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DescribeCloudOpsService",
+      "Effect": "Allow",
+      "Action": "ecs:DescribeServices",
+      "Resource": "arn:aws:ecs:ap-southeast-2:895770859713:service/CloudOps-Cluster/cloudops-service"
+    }
+  ]
+}
