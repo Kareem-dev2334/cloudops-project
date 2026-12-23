@@ -58,3 +58,20 @@ Historical logs from 26 October showed Nginx forwarding `/api/users` to
 the backend as `/users`, which returned `401`. Both containers logged
 `/health` returning `200`. Database connectivity was not tested, and no
 ECS tasks were started during this review.
+
+## Read-only task-count monitoring — 23 December 2026
+
+From AWS CloudShell, the ECS sampler queried cloudops-service in
+CloudOps-Cluster, in ap-southeast-2.
+
+Three observations, separated by five-second waits, each reported:
+Desired=0 Running=0 State=paused Consecutive=0 Alert=0
+
+All observations passed through one monitor process. No alerts were printed.
+The commands did not start tasks or modify AWS resources.
+
+Automated tests used fake responses to verify shortfalls, missing data,
+duplicate-alert suppression, and recovery.
+
+The real AWS exercise verified paused-state sampling only. Task counts
+do not prove HTTP availability. No notification delivery was tested.
