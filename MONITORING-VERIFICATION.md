@@ -75,3 +75,33 @@ duplicate-alert suppression, and recovery.
 
 The real AWS exercise verified paused-state sampling only. Task counts
 do not prove HTTP availability. No notification delivery was tested.
+
+## IAM monitoring verification — 23 December 2026
+
+CloudShell identity was confirmed as:
+arn:aws:iam::895770859713:user/cloudops-ecr-deployer
+
+Initially, CloudShell access was unavailable. The inline policy
+CloudOps-CloudShell-Session was added with the four session-launch actions
+and cloudshell:PutCredentials.
+
+The user's first ecs:DescribeServices request was denied because no
+identity-based policy allowed that action. The inline policy
+CloudOps-ECS-Monitor-ReadOnly was then added, allowing ecs:DescribeServices
+only for:
+arn:aws:ecs:ap-southeast-2:895770859713:service/CloudOps-Cluster/cloudops-service
+
+Under the IAM user, the service query returned revision 6 with desired,
+running, and pending counts all zero. The configuration verifier exited 0,
+and the sampler printed 0 0.
+
+The evidence wrapper exited 0 and recorded a UTC start time of
+2026-12-23T13:41:04Z, expected revision 6, and verification exit code 0.
+
+IAM permissions were changed during this exercise. The verification
+commands did not start ECS tasks or modify service configuration.
+Live application recovery was not tested.
+
+The user retains existing ECR deployment permissions and is not a wholly
+read-only identity. Earlier custom-policy simulations tested the isolated
+ECS policy; they did not establish this user's complete effective access.
